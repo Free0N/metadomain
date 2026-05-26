@@ -1,0 +1,13 @@
+@startuml
+participant MetadomainService as mdService
+participant FieldTypeConfigurationManager as ftConfigManager
+participant FieldTypeManager as ftManager
+participant FieldType as ft
+=== Создание новой конфигурации для типа поля ==
+mdService -> ftConfigManager: создать новую конфигурацию для типа\n*fieldTypeId
+ftConfigManager -> ftManager: получить тип по его идентификатору\n(или строковому названию класса)\n*id типа (строка или число)
+ftManager --> ftConfigManager: FieldType
+ftConfigManager -> ft: создать конфигурацию для указанного поля\n*id поля, для которого создается конфигурация
+ft --> ftConfigManager: конфигурация типа
+ftConfigManager --> mdService: конфигурация типа
+@enduml

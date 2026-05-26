@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>org.samearch.metadomain</groupId>
+	<artifactId>metadomain</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>MetaDomain</name>
+
+	<properties>
+		<version.java>21</version.java>
+		<version.spring-boot>4.0.3</version.spring-boot>
+		<version.spring-cloud>2025.1.0</version.spring-cloud>
+		<maven.compiler.target>${version.java}</maven.compiler.target>
+		<maven.compiler.source>${version.java}</maven.compiler.source>
+		<maven.compiler.release>${version.java}</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<argLine/>
+	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-parent</artifactId>
+				<version>${version.spring-boot}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${version.spring-cloud}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	
+	<modules>
+		<module>metadomain-api</module>
+		<module>metadomain-lib</module>
+		<module>metadomain-service</module>
+		<module>metadomain-core-field-types</module>
+	</modules>
+
+</project>

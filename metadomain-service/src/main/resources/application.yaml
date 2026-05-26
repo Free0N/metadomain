@@ -1,0 +1,9 @@
+server:
+  port: 8090
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sit
+    username: sit
+    password: sit
+  liquibase:
+    enabled: false

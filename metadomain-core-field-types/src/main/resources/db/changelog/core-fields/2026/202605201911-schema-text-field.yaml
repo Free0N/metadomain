@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202605201911
+      author: afanasev
+      changes:
+        - createTable:
+            tableName: text_field_value
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: text_field_value_pk
+                    nullable: false
+              - column:
+                  name: object_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: text_field_value_object_fk
+                    referencedTableName: domain_object
+                    referencedColumnNames: id
+              - column:
+                  name: field_value
+                  type: text

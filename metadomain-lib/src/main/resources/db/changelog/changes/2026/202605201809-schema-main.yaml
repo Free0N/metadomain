@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202605201809
+      author: afanasev
+      changes:
+        - createTable:
+            tableName: object_type
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: object_type_pk
+                    nullable: false
+              - column:
+                  name: type_name
+                  type: varchar(256)
+                  constraints:
+                    nullable: false
+                    unique: true
+        - createTable:
+            tableName: domain_object
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: domain_object_pk
+                    nullable: false
+              - column:
+                  name: type_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: domain_object_type_fk
+                    referencedTableName: object_type
+                    referencedColumnNames: id
+        - createTable:
+            tableName: field
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: field_pk
+                    nullable: false
+              - column:
+                  name: field_name
+                  type: varchar(256)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: type_class_name
+                  type: varchar(256)
+        - createTable:
+            tableName: object_type_fields
+            columns:
+              - column:
+                  name: object_type_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_type_fields_type_fk
+                    referencedTableName: object_type
+                    referencedColumnNames: id
+              - column:
+                  name: field_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_type_fields_field_fk
+                    referencedTableName: field
+                    referencedColumnNames: id
+        - addPrimaryKey:
+            tableName: object_type_fields
+            columnNames: object_type_id, field_id
+            constraintName: object_type_fields_pk

@@ -1,0 +1,48 @@
+@startuml
+actor User
+participant MetadomainService as mdService
+participant FieldTypeConfigurationManager as ftConfigManager
+participant FieldTypeManager as ftManager
+participant FieldType as ft
+participant FieldManager
+participant DomainObjectTypeManager as dotManager
+participant DomainObjectManager as doManager
+=== Создание конфигурации для поля определенного типа ==
+User -> mdService: Создать конфигурацию для указанного типа поля\n*id типа\n*название конфигурации\n*дополнительные параметры (в зависимости от указанного типа поля)
+group Создание конфигурации
+mdService -> ftConfigManager: создать новую конфигурацию для типа\n*fieldTypeId
+ftConfigManager -> ftManager: получить тип по его идентификатору\n(или строковому названию класса)\n*id типа (строка или число)
+ftManager --> ftConfigManager: FieldType
+ftConfigManager -> ft: создать конфигурацию для указанного поля\n*id поля, для которого создается конфигурация
+ft --> ftConfigManager: конфигурация типа
+ftConfigManager --> mdService: конфигурация типа
+end
+mdService --> User: созданная конфигурация
+=== Создание поля с использованием конфигурации, созданной на предыдущем шаге ==
+User -> mdService: Создать поле указанного типа с указанной конфигурацией\n*id типа\n*конфигурация типа\n*имя поля
+group Создание поля
+mdService -> FieldManager: создать поле\n*имя\n*тип\n*конфигурация для типа
+FieldManager --> mdService: созданное поле
+end
+mdService --> User: созданное поле
+=== Создание нового типа объектов приложения ==
+User -> mdService: Создать тип объектов приложения\n*имя нового типа объектов приложения
+group Создание типа объектов
+mdService -> dotManager: Создать новый тип объектов\n*имя типа
+dotManager -> mdService: созданный тип объектов
+end
+mdService --> User: созданный тип объектов
+User -> mdService: Настроить тип объектов добавив указанный набор полей\n*id типа объектов\n*список идентификаторов полей, релевантных для создаваемого типа
+group Настроить существующий тип объектов
+mdService -> dotManager: Настроить тип объектов\n*id типа объектов\n*актуальный список идентификаторов полей, релевантных для типа объектов
+dotManager --> mdService: настроенный тип объектов
+end
+mdService --> User: сконфигурированный тип объектов
+=== Создание нового объекта приложения ==
+User -> mdService: Создать новый объект\n*id типа создаваемого объекта\n*карта соответствия идентификатора поля и его значения
+group Создание объекта
+mdService -> doManager: Создать объект\n*id типа\n*карта соответствия идентификатора поля и его значения
+doManager --> mdService: созданный объект
+end
+mdService --> User: созданный объект
+@enduml
