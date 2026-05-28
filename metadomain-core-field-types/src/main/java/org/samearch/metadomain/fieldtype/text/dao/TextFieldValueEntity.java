@@ -20,6 +20,9 @@ public class TextFieldValueEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
+	@Column(name = "FIELD_ID", nullable = false)
+	private Long fieldId;
+
 	@Column(name = "OBJECT_ID", nullable = false)
 	private Long objectId;
 
