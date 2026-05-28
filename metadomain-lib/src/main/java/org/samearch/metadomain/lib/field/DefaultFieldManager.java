@@ -1,5 +1,6 @@
 package org.samearch.metadomain.lib.field;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.samearch.metadomain.api.Field;
@@ -41,6 +42,7 @@ public class DefaultFieldManager implements FieldManager {
 	}
 
 	@Override
+	@Transactional
 	public Field updateField(Long fieldId, String name, Long fieldTypeId, Long fieldTypeConfigId)
 		throws FieldNotFound, FieldNameAlreadyInUse, FieldTypeConfigNotFound, FieldTypeConfigurationAlreadyInUse, FieldTypeNotFound
 	{
@@ -49,9 +51,10 @@ public class DefaultFieldManager implements FieldManager {
 		fieldEntity.setName(name);
 		var fieldType = fieldTypeManager.getFieldTypeById(fieldTypeId)
 			.orElseThrow(() -> new FieldTypeNotFound(fieldTypeId));
-		fieldType.configManager()
+		var fieldTypeConfig = fieldType.configManager()
 			.getFieldTypeConfigById(fieldTypeConfigId)
 			.orElseThrow(() -> new FieldTypeConfigNotFound(fieldTypeConfigId));
+		fieldType.configManager().setFieldTypeConfigForField(fieldId, fieldTypeConfig);
 		var actualFieldTypeClassName = AopUtils.getTargetClass(fieldType).getCanonicalName();
 		fieldEntity.setTypeClassName(actualFieldTypeClassName);
 		fieldRepository.save(fieldEntity);

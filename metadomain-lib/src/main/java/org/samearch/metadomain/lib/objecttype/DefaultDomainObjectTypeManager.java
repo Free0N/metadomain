@@ -1,9 +1,11 @@
 package org.samearch.metadomain.lib.objecttype;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.samearch.metadomain.api.DomainObjectType;
 import org.samearch.metadomain.api.DomainObjectTypeManager;
+import org.samearch.metadomain.api.Field;
 import org.samearch.metadomain.api.FieldManager;
 import org.samearch.metadomain.api.exception.objecttype.ObjectTypeNameAlreadyInUse;
 import org.samearch.metadomain.api.exception.objecttype.ObjectTypeNotFound;
@@ -13,6 +15,7 @@ import org.samearch.metadomain.lib.objecttype.dao.DomainObjectTypeEntity;
 import org.samearch.metadomain.lib.objecttype.dao.DomainObjectTypeRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,6 +47,7 @@ public class DefaultDomainObjectTypeManager implements DomainObjectTypeManager {
 	}
 
 	@Override
+	@Transactional
 	public DomainObjectType updateObjectType(Long objectTypeId, String name, List<Long> fieldIds)
 		throws ObjectTypeNotFound, ObjectTypeNameAlreadyInUse
 	{
@@ -54,13 +58,16 @@ public class DefaultDomainObjectTypeManager implements DomainObjectTypeManager {
 			expectTypeNameIsFree(name);
 			typeEntity.setTypeName(name);
 		}
-		typeEntity.getFields().clear();
-		if (fieldIds != null && !fieldIds.isEmpty()) {
-			var newFieldLinkEntities = fieldIds.stream()
-				.map(fieldRepository::findById)
-				.flatMap(Optional::stream)
-				.toList();
-			typeEntity.setFields(newFieldLinkEntities);
+		var currentTypeFields = typeEntity.getFields();
+		var requestedTypeFields = fieldIds.stream()
+			.map(fieldRepository::findById)
+			.flatMap(Optional::stream)
+			.collect(Collectors.toSet());
+		currentTypeFields.removeIf(currentField -> !requestedTypeFields.contains(currentField));
+		for (var requestedField: requestedTypeFields) {
+			if (!currentTypeFields.contains(requestedField)) {
+				currentTypeFields.add(requestedField);
+			}
 		}
 		var savedTypeEntity = typeRepository.save(typeEntity);
 		return this.entityToObject(savedTypeEntity);
@@ -85,11 +92,16 @@ public class DefaultDomainObjectTypeManager implements DomainObjectTypeManager {
 	private DomainObjectType entityToObject(DomainObjectTypeEntity entity) {
 		var objectType = new SimpleDomainObjectType(entity.getTypeName());
 		objectType.id(entity.getId());
-		var typeFields = entity.getFields().stream()
-			.map(FieldEntity::getId)
-			.map(fieldManager::getFieldById)
-			.flatMap(Optional::stream)
-			.toList();
+		var typeFields = new ArrayList<Field>();
+		var fields = entity.getFields();
+		if (fields != null) {
+			var savedFields = entity.getFields().stream()
+				.map(FieldEntity::getId)
+				.map(fieldManager::getFieldById)
+				.flatMap(Optional::stream)
+				.toList();
+			typeFields.addAll(savedFields);
+		}
 		objectType.fields(typeFields);
 		return objectType;
 	}
