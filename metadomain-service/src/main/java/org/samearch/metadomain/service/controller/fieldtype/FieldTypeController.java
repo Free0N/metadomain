@@ -2,6 +2,7 @@ package org.samearch.metadomain.service.controller.fieldtype;
 
 import lombok.RequiredArgsConstructor;
 import org.samearch.metadomain.api.FieldTypeManager;
+import org.samearch.metadomain.api.exception.fieldtype.FieldConfigurationNameAlreadyInUse;
 import org.samearch.metadomain.api.exception.fieldtype.FieldTypeConfigNotFound;
 import org.samearch.metadomain.api.exception.fieldtype.FieldTypeNotFound;
 import org.samearch.metadomain.service.controller.fieldtype.dto.CreateFieldTypeConfigRequest;
@@ -30,7 +31,7 @@ public class FieldTypeController {
 		@PathVariable("fieldTypeId") Long fieldTypeId,
 		@RequestBody CreateFieldTypeConfigRequest createFieldTypeConfigRequest
 	)
-		throws FieldTypeNotFound
+		throws FieldTypeNotFound, FieldConfigurationNameAlreadyInUse
 	{
 		var fieldType = fieldTypeManager.getFieldTypeById(fieldTypeId)
 			.orElseThrow(() -> new FieldTypeNotFound(fieldTypeId));

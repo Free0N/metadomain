@@ -6,6 +6,7 @@ import org.samearch.metadomain.api.exception.field.FieldTypeConfigurationAlready
 import org.samearch.metadomain.api.exception.fieldtype.FieldTypeConfigNotFound;
 import org.samearch.metadomain.api.exception.fieldtype.FieldTypeNotFound;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface FieldManager {
@@ -14,4 +15,6 @@ public interface FieldManager {
 	Field updateField(Long fieldId, String name, Long fieldTypeId, Long fieldTypeConfiguration)
 		throws FieldNotFound, FieldNameAlreadyInUse, FieldTypeConfigNotFound, FieldTypeConfigurationAlreadyInUse, FieldTypeNotFound;
 	Field delete(Long fieldId) throws FieldNotFound;
+	List<Field> getAll();
+	Optional<Field> getFieldByName(String fieldName);
 }

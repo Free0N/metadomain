@@ -7,6 +7,8 @@ public record FieldTypeDto(
 	String name
 ) {
 	public static FieldTypeDto fromFieldType(FieldType fieldType) {
-		return new FieldTypeDto(fieldType.id(), fieldType.name());
+		return fieldType != null
+			? new FieldTypeDto(fieldType.id(), fieldType.name())
+			: null;
 	}
 }

@@ -9,7 +9,6 @@ import java.util.Map;
 public class TextFieldConfig implements FieldTypeConfig {
 	private Long id;
 	private final String name;
-	private Long fieldId;
 
 	public TextFieldConfig(String name) {
 		this.name = name;

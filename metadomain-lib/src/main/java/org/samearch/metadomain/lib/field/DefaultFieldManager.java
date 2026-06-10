@@ -16,7 +16,10 @@ import org.samearch.metadomain.lib.field.dao.FieldRepository;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 @Component
 @RequiredArgsConstructor
@@ -68,6 +71,19 @@ public class DefaultFieldManager implements FieldManager {
 		var field = entityToObject(fieldEntity);
 		fieldRepository.delete(fieldEntity);
 		return field;
+	}
+
+	@Override
+	public List<Field> getAll() {
+		return StreamSupport.stream(fieldRepository.findAll().spliterator(), false)
+			.map(this::entityToObject)
+			.collect(Collectors.toList());
+	}
+
+	@Override
+	public Optional<Field> getFieldByName(String fieldName) {
+		return fieldRepository.findByName(fieldName)
+			.map(this::entityToObject);
 	}
 
 	private Field entityToObject(FieldEntity entity) {

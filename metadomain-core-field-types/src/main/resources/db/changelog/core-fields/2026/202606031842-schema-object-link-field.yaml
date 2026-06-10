@@ -1,0 +1,79 @@
+databaseChangeLog:
+  - changeSet:
+      id: 202606031842
+      author: afanasev
+      changes:
+        - createTable:
+            tableName: object_link_field_value
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: object_link_field_value_pk
+                    nullable: false
+              - column:
+                  name: object_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_link_field_value_object_fk
+                    referencedTableName: domain_object
+                    referencedColumnNames: id
+              - column:
+                  name: field_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_link_field_value_field_fk
+                    referencedTableName: field
+                    referencedColumnNames: id
+              - column:
+                  name: field_value
+                  type: bigint
+        - createTable:
+            tableName: object_link_field_config
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: object_link_field_config_pk
+                    nullable: false
+              - column:
+                  name: configuration_name
+                  type: varchar(256)
+                  constraints:
+                    nullable: false
+                    unique: true
+        - createTable:
+            tableName: object_link_field_config_mapping
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: object_link_field_config_mapping_pk
+                    nullable: false
+              - column:
+                  name: config_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_link_field_config_config_fk
+                    referencedTableName: object_link_field_config
+                    referencedColumnNames: id
+              - column:
+                  name: field_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: object_link_field_config_field_fk
+                    referencedTableName: field
+                    referencedColumnNames: id

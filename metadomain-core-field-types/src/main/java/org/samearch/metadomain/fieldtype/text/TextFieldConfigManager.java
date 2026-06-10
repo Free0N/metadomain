@@ -2,6 +2,8 @@ package org.samearch.metadomain.fieldtype.text;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.samearch.metadomain.api.exception.fieldtype.FieldConfigurationNameAlreadyInUse;
+import org.samearch.metadomain.api.exception.fieldtype.FieldTypeConfigNotFound;
 import org.samearch.metadomain.api.fieldtype.FieldTypeConfig;
 import org.samearch.metadomain.api.fieldtype.FieldTypeConfigManager;
 import org.samearch.metadomain.fieldtype.text.dao.TextFieldConfigMappingEntity;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 @Component
 @RequiredArgsConstructor
@@ -24,7 +28,12 @@ public class TextFieldConfigManager implements FieldTypeConfigManager {
 
 	@Override
 	@Transactional
-	public FieldTypeConfig createFieldTypeConfig(String configName, Map<String, Object> config) {
+	public FieldTypeConfig createFieldTypeConfig(String configName, Map<String, Object> config)
+		throws FieldConfigurationNameAlreadyInUse
+	{
+		if (getConfigIdByName(configName) != null) {
+			throw new FieldConfigurationNameAlreadyInUse(configName);
+		}
 		var configEntity = new TextFieldConfigEntity();
 		configEntity.setConfigurationName(configName);
 		var savedConfigEntity = configRepository.save(configEntity);
@@ -65,13 +74,25 @@ public class TextFieldConfigManager implements FieldTypeConfigManager {
 
 	@Override
 	@Transactional
-	public FieldTypeConfig removeFieldTypeConfig(FieldTypeConfig typeConfig) {
-		return null;
+	public FieldTypeConfig removeFieldTypeConfig(FieldTypeConfig typeConfig) throws FieldTypeConfigNotFound {
+		var configEntity = configRepository.findById(typeConfig.id())
+			.orElseThrow(() -> new FieldTypeConfigNotFound(typeConfig.id()));
+		var config = TextFieldConfig.fromEntity(configEntity);
+		configRepository.delete(configEntity);
+		return config;
 	}
 
 	@Override
 	@Transactional
 	public Set<FieldTypeConfig> getAll() {
-		return null;
+		return StreamSupport.stream(configRepository.findAll().spliterator(), false)
+			.map(TextFieldConfig::fromEntity)
+			.collect(Collectors.toSet());
+	}
+
+	private Long getConfigIdByName(String configName) {
+		return configRepository.findByConfigurationName(configName)
+			.map(TextFieldConfigEntity::getId)
+			.orElse(null);
 	}
 }

@@ -15,6 +15,7 @@ import java.util.Set;
 public interface DomainObjectTypeManager {
 	DomainObjectType createObjectType(String name) throws ObjectTypeNameAlreadyInUse;
 	Optional<DomainObjectType> getObjectTypeById(Long objectTypeId);
+	Optional<DomainObjectType> getObjectTypeByName(String objectTypeName);
 	DomainObjectType updateObjectType(Long objectTypeId, String name, List<Long> fieldIds)
 		throws DomainObjectNotFound, FieldNotFound, ObjectTypeNameAlreadyInUse, ObjectTypeNotFound;
 	DomainObjectType deleteObjectType(Long objectTypeId) throws ObjectTypeNotFound;

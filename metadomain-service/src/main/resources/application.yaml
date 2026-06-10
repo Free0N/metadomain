@@ -7,3 +7,8 @@ spring:
     password: sit
   liquibase:
     enabled: false
+springdoc:
+  swagger-ui:
+    path: /doc/ui
+  api-docs:
+    path: /doc/schema

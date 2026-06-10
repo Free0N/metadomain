@@ -47,6 +47,12 @@ public class DefaultDomainObjectTypeManager implements DomainObjectTypeManager {
 	}
 
 	@Override
+	public Optional<DomainObjectType> getObjectTypeByName(String objectTypeName) {
+		return typeRepository.findByTypeName(objectTypeName)
+			.map(this::entityToObject);
+	}
+
+	@Override
 	@Transactional
 	public DomainObjectType updateObjectType(Long objectTypeId, String name, List<Long> fieldIds)
 		throws ObjectTypeNotFound, ObjectTypeNameAlreadyInUse

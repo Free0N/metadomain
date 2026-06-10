@@ -49,6 +49,7 @@ databaseChangeLog:
                   type: varchar(256)
                   constraints:
                     nullable: false
+                    unique: true
         - createTable:
             tableName: text_field_config_mapping
             columns:
@@ -65,8 +66,14 @@ databaseChangeLog:
                   type: bigint
                   constraints:
                     nullable: false
+                    foreignKeyName: text_field_config_config_fk
+                    referencedTableName: text_field_config
+                    referencedColumnNames: id
               - column:
                   name: field_id
                   type: bigint
                   constraints:
                     nullable: false
+                    foreignKeyName: text_field_config_field_fk
+                    referencedTableName: field
+                    referencedColumnNames: id

@@ -41,7 +41,7 @@ public class UriHelper {
 			.toArray(new Long[]{});
 		return uriOrNull(objects, o ->
 			MvcUriComponentsBuilder
-				.fromMethodName(controllerClass, methodName, objectIds)
+				.fromMethodName(controllerClass, methodName, (Object[]) objectIds)
 				.build()
 				.toUri()
 		);
